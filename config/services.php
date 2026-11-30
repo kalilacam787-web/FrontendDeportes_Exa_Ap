@@ -4,13 +4,12 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Third Party Services
+    | Servicios de terceros
     |--------------------------------------------------------------------------
     |
-    | This file is for storing the credentials for third party services such
-    | as Mailgun, Postmark, AWS and more. This file provides the de facto
-    | location for this type of information, allowing packages to have
-    | a conventional file to locate the various service credentials.
+    | Este archivo almacena las credenciales de servicios de terceros como
+    | Mailgun, Postmark o AWS. Los paquetes pueden usar esta ubicación común
+    | para encontrar las credenciales de cada servicio.
     |
     */
 
