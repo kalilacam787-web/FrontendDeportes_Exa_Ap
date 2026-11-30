@@ -1,0 +1,930 @@
+:root {
+    font-family: Arial, sans-serif;
+    color: #222;
+    background: #f5f5f5;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    min-width: 320px;
+    margin: 0;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+button,
+input,
+select {
+    font: inherit;
+}
+
+/* El menú queda a mano en pantallas grandes. */
+.sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    display: flex;
+    width: 220px;
+    flex-direction: column;
+    padding: 20px;
+    color: #fff;
+    background: #263746;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.brand-mark,
+.avatar,
+.metric-icon,
+.shortcut-icon,
+.step-badge,
+.query-icon {
+    display: inline-grid;
+    width: 32px;
+    height: 32px;
+    flex: 0 0 auto;
+    place-items: center;
+    border-radius: 4px;
+    background: #e8eeee;
+}
+
+.brand-mark {
+    color: #222;
+    background: #fff;
+}
+
+.brand-copy,
+.table-person > span:last-child,
+.table-car > span:last-child,
+.associated-car > span:nth-child(2) {
+    display: grid;
+    gap: 4px;
+}
+
+.brand-copy small,
+.nav-caption,
+.sidebar-footer > span:last-child {
+    font-size: 10px;
+}
+
+.nav-caption {
+    margin: 32px 0 10px;
+    color: #ccc;
+}
+
+.main-nav {
+    display: grid;
+    gap: 4px;
+}
+
+.nav-link {
+    display: flex;
+    min-height: 38px;
+    align-items: center;
+    gap: 8px;
+    padding: 8px;
+    border-radius: 4px;
+}
+
+.nav-link:hover,
+.nav-link.is-active {
+    background: #405565;
+}
+
+.nav-arrow {
+    margin-left: auto;
+}
+
+.sidebar-note {
+    margin-top: auto;
+    padding: 12px;
+    border: 1px solid #536574;
+}
+
+.sidebar-note p {
+    margin-bottom: 0;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.sidebar-footer {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-top: 15px;
+}
+
+.status-dot,
+.topbar-dot,
+.demo-label > span {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #72bd8b;
+}
+
+.sidebar-footer > span:last-child {
+    margin-left: auto;
+}
+
+.main-area {
+    min-height: 100vh;
+    margin-left: 220px;
+}
+
+.topbar {
+    display: flex;
+    min-height: 52px;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 24px;
+    border-bottom: 1px solid #ddd;
+    background: #fff;
+}
+
+.breadcrumbs,
+.topbar-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+}
+
+.page-content {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 24px;
+}
+
+.page-heading,
+.card-heading,
+.section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.page-heading {
+    margin-bottom: 20px;
+}
+
+.eyebrow {
+    margin: 0 0 6px;
+    color: #666;
+    font-size: 11px;
+    font-weight: bold;
+}
+
+h1,
+h2,
+h3,
+p {
+    margin-top: 0;
+}
+
+.page-heading h1 {
+    margin-bottom: 6px;
+    font-size: 26px;
+}
+
+.page-subtitle,
+.card-heading p:not(.eyebrow) {
+    margin-bottom: 0;
+    color: #666;
+    font-size: 14px;
+}
+
+.button {
+    display: inline-flex;
+    min-height: 36px;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 8px 12px;
+    border: 1px solid #263746;
+    border-radius: 4px;
+    color: #fff;
+    background: #263746;
+    cursor: pointer;
+}
+
+.button-light,
+.button-outline {
+    border-color: #bbb;
+    color: #222;
+    background: #fff;
+}
+
+.hero {
+    position: relative;
+    display: flex;
+    min-height: 220px;
+    align-items: center;
+    justify-content: space-between;
+    overflow: hidden;
+    padding: 24px;
+    color: #fff;
+    background: #315b57;
+}
+
+.hero-copy {
+    max-width: 480px;
+}
+
+.hero-kicker {
+    font-size: 11px;
+}
+
+.hero h2 {
+    margin: 12px 0;
+    font-size: 30px;
+}
+
+.hero-copy > p {
+    line-height: 1.5;
+}
+
+.hero-art {
+    position: absolute;
+    top: 0;
+    right: 24px;
+    display: grid;
+    width: 220px;
+    height: 100%;
+    place-items: center;
+}
+
+.art-orbit,
+.hero-index {
+    display: none;
+}
+
+.art-card {
+    position: absolute;
+    top: 20px;
+    right: 0;
+    display: grid;
+    gap: 5px;
+    padding: 10px;
+    color: #222;
+    background: #fff;
+}
+
+.art-card > span {
+    font-size: 10px;
+}
+
+.art-car {
+    font-size: 70px;
+}
+
+.art-caption {
+    position: absolute;
+    right: 4px;
+    bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+}
+
+.section-heading {
+    margin: 24px 0 12px;
+}
+
+.section-heading h2 {
+    margin: 0;
+    font-size: 20px;
+}
+
+.demo-label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+}
+
+.metric-grid,
+.shortcut-grid,
+.detail-grid {
+    display: grid;
+    gap: 12px;
+}
+
+.metric-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.shortcut-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.detail-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.metric-card,
+.content-card,
+.shortcut-card {
+    padding: 16px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    background: #fff;
+}
+
+.metric-card {
+    display: flex;
+    min-height: 125px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 7px;
+}
+
+.metric-label,
+.metric-card-horizontal small,
+.profile-facts small,
+.vehicle-facts small {
+    color: #666;
+    font-size: 11px;
+}
+
+.metric-card > strong {
+    font-size: 24px;
+}
+
+.metric-note,
+.prototype-note {
+    color: #666;
+    font-size: 12px;
+}
+
+.metric-card > a {
+    margin-top: auto;
+    color: #315b57;
+}
+
+.metric-card-horizontal {
+    min-height: 70px;
+    flex-direction: row;
+    align-items: center;
+}
+
+.metric-card-horizontal > span:last-child {
+    display: grid;
+    gap: 5px;
+}
+
+.metric-date {
+    font-size: 16px;
+}
+
+.shortcut-card {
+    display: flex;
+    min-height: 60px;
+    align-items: center;
+    gap: 10px;
+}
+
+.shortcut-card > span:nth-child(2) {
+    display: grid;
+    gap: 5px;
+}
+
+.shortcut-card small {
+    color: #666;
+}
+
+.shortcut-card > b {
+    margin-left: auto;
+}
+
+.icon-violet,
+.icon-blue,
+.icon-green,
+.icon-amber {
+    color: #222;
+}
+
+.content-card {
+    margin-bottom: 14px;
+}
+
+.card-heading {
+    margin-bottom: 16px;
+}
+
+.card-heading h2 {
+    margin: 0;
+    font-size: 18px;
+}
+
+.count-pill,
+.plate-tag,
+.status-pill {
+    display: inline-block;
+    padding: 4px 7px;
+    border: 1px solid #ddd;
+    border-radius: 3px;
+    font-size: 11px;
+}
+
+/* Estas columnas mantienen los formularios ordenados y fáciles de leer. */
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.form-grid-two {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.form-grid-three {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.form-grid-single {
+    grid-template-columns: 1fr;
+}
+
+.field {
+    display: grid;
+    min-width: 0;
+    gap: 6px;
+    font-size: 13px;
+}
+
+.field input,
+.field select,
+.search-box input {
+    width: 100%;
+    min-width: 0;
+    min-height: 36px;
+    padding: 7px 9px;
+    border: 1px solid #bbb;
+    border-radius: 3px;
+    background: #fff;
+}
+
+.field > small {
+    color: #666;
+    font-size: 11px;
+}
+
+.field b,
+.form-actions > span b {
+    color: #b22;
+}
+
+.field-span-2 {
+    grid-column: span 2;
+}
+
+.field-span-3 {
+    grid-column: span 3;
+}
+
+.form-actions {
+    display: flex;
+    grid-column: 1 / -1;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.form-actions > span {
+    color: #666;
+    font-size: 12px;
+}
+
+.input-prefix {
+    position: relative;
+}
+
+.input-prefix i {
+    position: absolute;
+    top: 10px;
+    left: 9px;
+    font-style: normal;
+}
+
+.input-prefix input {
+    padding-left: 22px;
+}
+
+.upload-box {
+    position: relative;
+    display: flex;
+    min-height: 52px;
+    align-items: center;
+    gap: 10px;
+    padding: 8px;
+    border: 1px dashed #999;
+}
+
+.upload-box > span:nth-child(2) {
+    display: grid;
+    gap: 4px;
+}
+
+.upload-box small {
+    color: #666;
+}
+
+.upload-box input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.search-box {
+    display: flex;
+    width: 220px;
+    align-items: center;
+    gap: 6px;
+}
+
+/* Las tablas se pueden desplazar en móvil sin desordenar la página. */
+.table-wrap {
+    width: 100%;
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+th,
+td {
+    padding: 10px 8px;
+    border-bottom: 1px solid #ddd;
+    font-size: 12px;
+}
+
+th {
+    color: #555;
+    font-size: 11px;
+}
+
+td {
+    white-space: nowrap;
+}
+
+.table-person,
+.table-car {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.table-person small,
+.table-car small {
+    color: #666;
+    font-size: 11px;
+}
+
+.avatar {
+    border-radius: 50%;
+    font-size: 11px;
+}
+
+.avatar-large {
+    width: 42px;
+    height: 42px;
+}
+
+.align-right {
+    text-align: right;
+}
+
+.icon-button,
+.pagination button {
+    min-width: 28px;
+    min-height: 28px;
+    margin-left: 3px;
+    border: 1px solid #ccc;
+    border-radius: 3px;
+    background: #fff;
+    cursor: pointer;
+}
+
+.table-footer,
+.pagination,
+.profile-facts,
+.vehicle-facts,
+.associated-car,
+.history-row,
+.subsection-title,
+.component-options,
+.query-form,
+.timeline,
+.legend {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.table-footer {
+    justify-content: space-between;
+    padding-top: 12px;
+    color: #666;
+    font-size: 11px;
+}
+
+.current-page {
+    color: #fff;
+    background: #263746 !important;
+}
+
+.profile-facts,
+.vehicle-facts {
+    justify-content: space-between;
+    padding: 12px 0;
+    border-top: 1px solid #ddd;
+}
+
+.profile-facts > div,
+.vehicle-facts > div {
+    display: grid;
+    gap: 5px;
+}
+
+.subsection-title {
+    margin: 10px 0;
+}
+
+.subsection-title h3 {
+    margin: 0;
+    font-size: 14px;
+}
+
+.associated-car {
+    min-height: 40px;
+    border-top: 1px solid #eee;
+}
+
+.associated-car > span:nth-child(2) {
+    font-size: 12px;
+}
+
+.associated-car small {
+    color: #666;
+}
+
+.car-thumb {
+    display: inline-grid;
+    width: 42px;
+    height: 34px;
+    place-items: center;
+    background: #eee;
+}
+
+.car-thumb-large {
+    width: 60px;
+    height: 48px;
+}
+
+.status-green,
+.status-amber,
+.status-red {
+    color: #333;
+}
+
+.component-fieldset {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.component-fieldset legend {
+    margin-bottom: 8px;
+}
+
+.component-fieldset > p {
+    color: #666;
+    font-size: 12px;
+}
+
+.component-option {
+    position: relative;
+    display: flex;
+    min-height: 48px;
+    align-items: center;
+    gap: 8px;
+    padding: 8px;
+    border: 1px solid #ddd;
+    cursor: pointer;
+}
+
+.component-option > input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+}
+
+.component-check {
+    display: inline-grid;
+    width: 18px;
+    height: 18px;
+    place-items: center;
+    border: 1px solid #999;
+    color: transparent;
+}
+
+.component-option input:checked + .component-check {
+    color: #222;
+}
+
+.component-option > span:last-child {
+    display: grid;
+    gap: 4px;
+}
+
+.component-option small,
+.history-row small {
+    color: #666;
+}
+
+.code-cell {
+    font-size: 12px;
+}
+
+.history-row {
+    padding-top: 10px;
+    border-top: 1px solid #ddd;
+}
+
+.history-row > span:nth-child(2) {
+    display: grid;
+    gap: 4px;
+}
+
+.history-row .status-pill {
+    margin-left: auto;
+}
+
+.query-icon {
+    font-size: 20px;
+}
+
+.query-form {
+    align-items: flex-end;
+}
+
+.query-form .field {
+    flex: 1;
+}
+
+.table-subline {
+    display: block;
+    margin-top: 4px;
+    color: #666;
+    font-size: 11px;
+}
+
+.component-good,
+.component-warning,
+.component-alert {
+    display: inline-grid;
+    width: 22px;
+    height: 22px;
+    place-items: center;
+    border: 1px solid #ccc;
+    border-radius: 50%;
+}
+
+.text-link,
+.subsection-title > a {
+    color: #315b57;
+}
+
+.timeline {
+    align-items: flex-start;
+    flex-direction: column;
+}
+
+.timeline-item {
+    padding: 8px 0;
+}
+
+.timeline-item p {
+    margin: 5px 0 0;
+    color: #666;
+    font-size: 12px;
+}
+
+.page-footer {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 20px;
+    padding-top: 12px;
+    border-top: 1px solid #ddd;
+    color: #666;
+    font-size: 11px;
+}
+
+/* En pantallas pequeñas, el menú pasa arriba y el contenido ocupa todo el ancho. */
+@media (max-width: 800px) {
+    .sidebar {
+        position: static;
+        width: 100%;
+        padding: 14px;
+    }
+
+    .nav-caption,
+    .sidebar-note,
+    .sidebar-footer {
+        display: none;
+    }
+
+    .main-nav {
+        display: flex;
+        margin-top: 12px;
+        overflow-x: auto;
+    }
+
+    .nav-link {
+        flex: 0 0 auto;
+    }
+
+    .main-area {
+        margin-left: 0;
+    }
+}
+
+@media (max-width: 600px) {
+    .page-content {
+        padding: 16px;
+    }
+
+    .topbar {
+        padding: 8px 16px;
+    }
+
+    .page-heading {
+        align-items: flex-start;
+    }
+
+    .hero {
+        min-height: 250px;
+        align-items: flex-start;
+        padding: 18px;
+    }
+
+    .hero-art {
+        top: auto;
+        right: 8px;
+        bottom: 0;
+        width: 130px;
+        height: 110px;
+    }
+
+    .hero h2 {
+        font-size: 24px;
+    }
+
+    .metric-grid,
+    .detail-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .shortcut-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .form-grid,
+    .form-grid-two,
+    .form-grid-three {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .field-span-3 {
+        grid-column: span 2;
+    }
+
+    .component-options,
+    .query-form {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .search-box {
+        width: 100%;
+    }
+}
