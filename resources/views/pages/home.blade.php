@@ -29,9 +29,9 @@
         <span class="demo-label"><span></span> Datos en tiempo real</span>
     </div>
     <section class="metric-grid">
-        <article class="metric-card"><span class="metric-icon icon-violet">◉</span><span class="metric-label">CLIENTES</span><strong>128</strong><span class="metric-note">Registros de clientes</span><a href="{{ route('clients') }}">Ver clientes <b>↗</b></a></article>
-        <article class="metric-card"><span class="metric-icon icon-blue">▰</span><span class="metric-label">COCHES</span><strong>86</strong><span class="metric-note">Vehículos registrados</span><a href="{{ route('cars') }}">Ver coches <b>↗</b></a></article>
-        <article class="metric-card"><span class="metric-icon icon-green">✓</span><span class="metric-label">REVISIONES</span><strong>64</strong><span class="metric-note">Revisiones registradas</span><a href="{{ route('inspections') }}">Ver revisiones <b>↗</b></a></article>
+        <article class="metric-card"><span class="metric-icon icon-violet">◉</span><span class="metric-label">CLIENTES</span><strong>0</strong><span class="metric-note">Registros de clientes</span><a href="{{ route('clients') }}">Ver clientes <b>↗</b></a></article>
+        <article class="metric-card"><span class="metric-icon icon-blue">▰</span><span class="metric-label">COCHES</span><strong>0</strong><span class="metric-note">Vehículos registrados</span><a href="{{ route('cars') }}">Ver coches <b>↗</b></a></article>
+        <article class="metric-card"><span class="metric-icon icon-green">✓</span><span class="metric-label">REVISIONES</span><strong>0</strong><span class="metric-note">Revisiones registradas</span><a href="{{ route('inspections') }}">Ver revisiones <b>↗</b></a></article>
     </section>
 
     <div class="section-heading section-heading-spaced">
