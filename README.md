@@ -1,15 +1,14 @@
-# Ruta Motor
+# Gestión deportiva: interfaz web
 
-Frontend visual del sistema de gestion de concesionario. Las pantallas consumen la API del proyecto Backend_Examen y permiten administrar clientes, coches, revisiones y consultas.
+Aplicación Laravel para administrar equipos, jugadores y goles. Consume la API del repositorio `Backend_Examen`.
 
 ## Requisitos
 
-- PHP 8.1 o superior
-- Composer
+- PHP 8.1 o superior y Composer
 - Node.js y npm
-- Backend_Examen ejecutandose en `http://127.0.0.1:8000`
+- Backend ejecutándose en `http://127.0.0.1:8002`
 
-## Instalacion
+## Instalación
 
 ```powershell
 composer install
@@ -19,26 +18,32 @@ php artisan key:generate
 npm run build
 ```
 
-Configura en `.env` la direccion del backend:
+Configura la URL de la API en `.env`:
 
 ```env
-API_URL=http://127.0.0.1:8000/api
+API_URL=http://127.0.0.1:8002/api
 ```
 
-## Ejecucion
+## Ejecución local
 
-Inicia el backend:
+Inicia el backend en una terminal:
 
 ```powershell
-cd C:\xampp\htdocs\Backend_Examen
-php artisan serve --host=127.0.0.1 --port=8000
+Set-Location C:\xampp\htdocs\Backend_Examen
+php artisan serve --host=127.0.0.1 --port=8002
 ```
 
-Inicia el frontend:
+Inicia la interfaz en otra terminal:
 
 ```powershell
-cd C:\xampp\htdocs\frontend_examen
-php artisan serve --host=127.0.0.1 --port=8001
+Set-Location C:\xampp\htdocs\frontend_examen
+php artisan serve --host=127.0.0.1 --port=8010
 ```
 
-Abre `http://127.0.0.1:8001`.
+Abre `http://127.0.0.1:8010`. Los equipos, jugadores y goles que ves se consultan desde la base de datos del backend.
+
+## Funcionalidad
+
+- Crear, editar y eliminar equipos, jugadores y goles.
+- Subir fotos JPG, PNG o WebP de hasta 5 MB; previsualizarlas, reemplazarlas y quitarlas.
+- Las fotos se guardan en Cloudinary mediante el backend.

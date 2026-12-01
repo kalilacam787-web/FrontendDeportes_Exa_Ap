@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Route;
 */
 
 Route::view('/', 'pages.home')->name('home');
-Route::view('/clientes', 'pages.clients')->name('clients');
-Route::view('/coches', 'pages.cars')->name('cars');
-Route::view('/revisiones', 'pages.inspections')->name('inspections');
-Route::view('/consultas', 'pages.consultations')->name('consultations');
+Route::view('/equipos', 'pages.teams')->name('teams');
+Route::view('/jugadores', 'pages.players')->name('players');
+Route::view('/goles', 'pages.goals')->name('goals');
+

@@ -3,67 +3,42 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#f5f7fa">
-    <meta name="api-base" content="{{ rtrim(env('API_URL', 'http://127.0.0.1:8000/api'), '/') }}">
-    <title>@yield('title', 'Ruta Motor')</title>
+    <meta name="theme-color" content="#198754">
+    <meta name="api-base" content="{{ rtrim(env('API_URL', 'http://127.0.0.1:8002/api'), '/') }}">
+    <title>@yield('title', 'Gestión deportiva')</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body>
-    <div class="app-shell">
-        {{-- Este menú acompaña todas las pantallas y facilita volver al inicio. --}}
-        <aside class="sidebar">
-            <a class="brand" href="{{ route('home') }}" aria-label="Ruta Motor, inicio">
-                <span class="brand-mark">R</span>
-                <span class="brand-copy"><strong>ruta motor</strong><small>GESTIÓN AUTOMOTRIZ</small></span>
-            </a>
-
-            <p class="nav-caption">MENÚ PRINCIPAL</p>
-            <nav class="main-nav" aria-label="Navegación principal">
-                <a class="nav-link {{ request()->routeIs('home') ? 'is-active' : '' }}" href="{{ route('home') }}">
-                    <span class="nav-icon">⌂</span><span>Inicio</span>
-                </a>
-                <a class="nav-link {{ request()->routeIs('clients') ? 'is-active' : '' }}" href="{{ route('clients') }}">
-                    <span class="nav-icon">◉</span><span>Clientes</span><span class="nav-arrow">›</span>
-                </a>
-                <a class="nav-link {{ request()->routeIs('cars') ? 'is-active' : '' }}" href="{{ route('cars') }}">
-                    <span class="nav-icon">▰</span><span>Coches</span><span class="nav-arrow">›</span>
-                </a>
-                <a class="nav-link {{ request()->routeIs('inspections') ? 'is-active' : '' }}" href="{{ route('inspections') }}">
-                    <span class="nav-icon">✓</span><span>Revisiones técnicas</span><span class="nav-arrow">›</span>
-                </a>
-                <a class="nav-link {{ request()->routeIs('consultations') ? 'is-active' : '' }}" href="{{ route('consultations') }}">
-                    <span class="nav-icon">▤</span><span>Consultas</span><span class="nav-arrow">›</span>
-                </a>
-            </nav>
-
-            <div class="sidebar-note">
-                <span class="note-icon">✳</span>
-                <strong>Tu concesionario, en orden.</strong>
-                <p>Administra clientes, vehículos y su historial técnico desde un solo lugar.</p>
+<body class="bg-body-tertiary">
+    <nav class="navbar navbar-expand navbar-dark bg-success">
+        <div class="container-fluid">
+            <a class="navbar-brand fw-semibold" href="{{ route('home') }}">Gestión deportiva</a>
+            <div class="navbar-nav flex-row flex-wrap gap-2">
+                <a class="nav-link px-2 {{ request()->routeIs('home') ? 'active' : '' }}" href="{{ route('home') }}">Inicio</a>
+                <a class="nav-link px-2 {{ request()->routeIs('teams') ? 'active' : '' }}" href="{{ route('teams') }}">Equipos</a>
+                <a class="nav-link px-2 {{ request()->routeIs('players') ? 'active' : '' }}" href="{{ route('players') }}">Jugadores</a>
+                <a class="nav-link px-2 {{ request()->routeIs('goals') ? 'active' : '' }}" href="{{ route('goals') }}">Goles</a>
             </div>
-            <div class="sidebar-footer"><span class="status-dot"></span> Panel de gestión <span>VISTAS</span></div>
-        </aside>
+        </div>
+    </nav>
 
-        <main class="main-area">
-            <header class="topbar">
-                <div class="breadcrumbs"><a href="{{ route('home') }}">Ruta Motor</a><span>/</span><span>@yield('breadcrumb', 'Inicio')</span></div>
-                <div class="topbar-meta"><span class="topbar-dot"></span> Panel del concesionario</div>
-            </header>
-            <div class="page-content">
-                <div class="page-heading">
-                    <div>
-                        <p class="eyebrow">@yield('eyebrow', 'PANEL DE CONTROL')</p>
-                        <h1>@yield('page_title', 'Bienvenido')</h1>
-                        <p class="page-subtitle">@yield('page_subtitle')</p>
-                    </div>
-                    @hasSection('header_action')
-                        <div class="heading-action">@yield('header_action')</div>
-                    @endif
-                </div>
-                @yield('content')
-                <footer class="page-footer"><span>RUTA MOTOR</span><span>Gestión de concesionario</span></footer>
+    <main class="container py-4">
+        <header class="d-flex flex-wrap align-items-start justify-content-between gap-3 mb-4">
+            <div>
+                <p class="text-uppercase text-secondary small fw-semibold mb-1">@yield('eyebrow', 'PANEL DE CONTROL')</p>
+                <h1 class="h2 mb-1">@yield('page_title', 'Bienvenido')</h1>
+                <p class="text-secondary mb-0">@yield('page_subtitle')</p>
             </div>
-        </main>
-    </div>
+            @hasSection('header_action')
+                <div>@yield('header_action')</div>
+            @endif
+        </header>
+
+        @yield('content')
+
+        <footer class="border-top mt-4 pt-3 d-flex justify-content-between text-secondary small">
+            <span>Gestión deportiva</span>
+            <span>Equipos, jugadores y goles</span>
+        </footer>
+    </main>
 </body>
 </html>

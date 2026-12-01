@@ -1,17 +1,11 @@
 import './bootstrap';
 
 const apiBase = document.querySelector('meta[name="api-base"]')?.content
-    || 'http://localhost/Backend_Examen/public/api';
+    || 'http://127.0.0.1:8002/api';
 
 window.axios.defaults.baseURL = apiBase;
 window.axios.defaults.headers.common.Accept = 'application/json';
 const api = window.axios;
-
-const money = (value) => new Intl.NumberFormat('es-CO', {
-    style: 'currency',
-    currency: 'COP',
-    maximumFractionDigits: 0,
-}).format(Number(value || 0));
 
 const escapeHtml = (value) => String(value ?? '')
     .replaceAll('&', '&amp;')
@@ -25,18 +19,20 @@ function notify(message, isError = false) {
     if (!notice) {
         notice = document.createElement('div');
         notice.dataset.apiNotice = '';
-        notice.style.cssText = 'position:fixed;right:24px;top:24px;z-index:1000;max-width:420px;padding:14px 18px;border-radius:8px;color:white;';
+        notice.setAttribute('role', 'alert');
+        notice.style.cssText = 'position:fixed;right:1rem;top:1rem;z-index:1080;max-width:26rem;';
         document.body.append(notice);
     }
+
+    notice.className = `alert ${isError ? 'alert-danger' : 'alert-success'} shadow`;
     notice.textContent = message;
-    notice.style.background = isError ? '#b42318' : '#16835b';
     clearTimeout(notice._timer);
     notice._timer = setTimeout(() => notice.remove(), 4500);
 }
 
-async function request(method, url, data, config = {}) {
+async function request(method, url, data) {
     try {
-        return (await api.request({ method, url, data, ...config })).data;
+        return (await api.request({ method, url, data })).data;
     } catch (error) {
         const message = error.response?.data?.message
             || Object.values(error.response?.data?.errors || {}).flat()[0]
@@ -46,266 +42,297 @@ async function request(method, url, data, config = {}) {
     }
 }
 
+function handleFailure(error) {
+    console.error(error);
+}
+
+function setSubmitLabel(form, label) {
+    form.querySelector('button[type="submit"]').textContent = label;
+}
+
 async function loadHome() {
-    if (!document.querySelector('.hero')) return;
-    try {
-        const [clientes, coches, revisiones] = await Promise.all([
-            request('get', '/clientes'),
-            request('get', '/coches'),
-            request('get', '/revisiones'),
-        ]);
-        const values = [clientes.length, coches.length, revisiones.length];
-        document.querySelectorAll('.metric-card strong').forEach((element, index) => {
-            if (values[index] !== undefined) element.textContent = values[index];
-        });
-        document.querySelectorAll('.demo-label').forEach((label) => {
-            label.innerHTML = '<span></span> Datos en tiempo real';
-        });
-    } catch (_) {}
+    const counters = [
+        ['#equipos-count', '/equipos'],
+        ['#jugadores-count', '/jugadores'],
+        ['#goles-count', '/goles'],
+    ];
+
+    await Promise.all(counters.map(async ([selector, endpoint]) => {
+        const records = await request('get', endpoint);
+        document.querySelector(selector).textContent = records.length;
+    }));
 }
 
-async function loadClients() {
-    const form = document.querySelector('#cliente-form');
+async function loadTeams() {
+    const form = document.querySelector('#equipo-form');
     if (!form) return;
-    const tableBody = document.querySelector('#clientes-table');
-    const count = document.querySelector('#clientes-count');
+
+    const table = document.querySelector('#equipos-table');
     let editingId = null;
 
     async function refresh() {
-        const clientes = await request('get', '/clientes');
-        if (count) count.textContent = clientes.length;
-        tableBody.innerHTML = clientes.map((cliente) => `
+        const teams = await request('get', '/equipos');
+        table.innerHTML = teams.map((team) => `
             <tr>
-                <td><span class="table-person"><span><strong>${escapeHtml(cliente.cedula)}</strong></span></span></td>
-                <td>${escapeHtml(cliente.direccion)}</td>
-                <td>${escapeHtml(cliente.telefono)}</td>
-                <td><span class="count-pill">${cliente.coches_count || 0} coches</span></td>
-                <td class="align-right">
-                    <button class="icon-button" type="button" data-edit-cliente="${cliente.id}" aria-label="Editar">✎</button>
-                    <button class="icon-button icon-button-danger" type="button" data-delete-cliente="${cliente.id}" aria-label="Eliminar">⌫</button>
+                <td>${escapeHtml(team.nombre)}</td>
+                <td>${team.jugadores_count ?? 0}</td>
+                <td class="text-end">
+                    <button class="btn btn-sm btn-outline-primary" type="button" data-edit-team="${team.id}">Editar</button>
+                    <button class="btn btn-sm btn-outline-danger" type="button" data-delete-team="${team.id}">Eliminar</button>
                 </td>
-            </tr>`).join('') || '<tr><td colspan="5">No hay clientes registrados.</td></tr>';
+            </tr>`).join('') || '<tr><td colspan="3">No hay equipos registrados.</td></tr>';
     }
 
-    form.addEventListener('submit', async (event) => {
+    form.addEventListener('submit', (event) => {
         event.preventDefault();
-        const payload = Object.fromEntries(new FormData(form));
-        await request(editingId ? 'put' : 'post', editingId ? `/clientes/${editingId}` : '/clientes', payload);
-        notify(editingId ? 'Cliente actualizado.' : 'Cliente creado.');
-        form.reset();
-        editingId = null;
-        form.querySelector('button[type="submit"]').innerHTML = 'Guardar cliente <span>→</span>';
-        await refresh();
-    });
-
-    tableBody.addEventListener('click', async (event) => {
-        const edit = event.target.closest('[data-edit-cliente]');
-        const remove = event.target.closest('[data-delete-cliente]');
-        if (edit) {
-            const cliente = await request('get', `/clientes/${edit.dataset.editCliente}`);
-            editingId = cliente.id;
-            Object.entries(cliente).forEach(([name, value]) => {
-                if (form.elements[name]) form.elements[name].value = value ?? '';
-            });
-            form.querySelector('button[type="submit"]').innerHTML = 'Guardar cambios <span>→</span>';
-            form.scrollIntoView({ behavior: 'smooth' });
-        }
-        if (remove && confirm('¿Eliminar este cliente?')) {
-            await request('delete', `/clientes/${remove.dataset.deleteCliente}`);
-            notify('Cliente eliminado.');
+        const save = async () => {
+            const payload = { nombre: form.elements.nombre.value.trim() };
+            await request(editingId ? 'put' : 'post', editingId ? `/equipos/${editingId}` : '/equipos', payload);
+            notify(editingId ? 'Equipo actualizado.' : 'Equipo creado.');
+            form.reset();
+            editingId = null;
+            setSubmitLabel(form, 'Guardar equipo');
             await refresh();
-        }
-    });
-    await refresh();
-}
-
-async function loadCars() {
-    const form = document.querySelector('#coche-form');
-    if (!form) return;
-    const tableBody = document.querySelector('#coches-table');
-    const count = document.querySelector('#coches-count');
-    const select = document.querySelector('#coche-cliente');
-    let editingId = null;
-
-    async function refreshClients() {
-        const clientes = await request('get', '/clientes');
-        select.innerHTML = '<option value="">Selecciona un cliente</option>' + clientes.map((cliente) =>
-            `<option value="${cliente.id}">${escapeHtml(cliente.cedula)} · ${escapeHtml(cliente.direccion)}</option>`
-        ).join('');
-    }
-
-    async function refresh() {
-        const coches = await request('get', '/coches');
-        if (count) count.textContent = coches.length;
-        tableBody.innerHTML = coches.map((coche) => `
-            <tr>
-                <td><span class="table-car"><span class="car-thumb car-thumb-blue">${coche.foto ? `<img src="${escapeHtml(coche.foto)}" alt="" style="width:48px;height:48px;object-fit:cover;border-radius:4px">` : '🚘'}</span><span><strong>${escapeHtml(coche.marca)} ${escapeHtml(coche.modelo)}</strong><small>${escapeHtml(coche.color)}</small></span></span></td>
-                <td>${escapeHtml(coche.color)}</td><td class="price-cell">${money(coche.precio)}</td>
-                <td>${escapeHtml(coche.cliente?.cedula || 'Sin asignar')}</td>
-                <td><span class="count-pill">${coche.revisiones?.length || 0} revisiones</span></td>
-                <td class="align-right">
-                    <button class="icon-button" type="button" data-edit-coche="${coche.id}" aria-label="Editar">✎</button>
-                    <button class="icon-button icon-button-danger" type="button" data-delete-coche="${coche.id}" aria-label="Eliminar">⌫</button>
-                </td>
-            </tr>`).join('') || '<tr><td colspan="6">No hay coches registrados.</td></tr>';
-    }
-
-    form.addEventListener('submit', async (event) => {
-        event.preventDefault();
-        const payload = new FormData(form);
-        if (editingId) payload.set('_method', 'PUT');
-        await request('post', editingId ? `/coches/${editingId}` : '/coches', payload, {
-            headers: { 'Content-Type': 'multipart/form-data' },
-        });
-        notify(editingId ? 'Coche actualizado.' : 'Coche creado.');
-        form.reset();
-        editingId = null;
-        form.querySelector('button[type="submit"]').innerHTML = 'Guardar coche <span>→</span>';
-        await refresh();
-    });
-
-    tableBody.addEventListener('click', async (event) => {
-        const edit = event.target.closest('[data-edit-coche]');
-        const remove = event.target.closest('[data-delete-coche]');
-        if (edit) {
-            const coche = await request('get', `/coches/${edit.dataset.editCoche}`);
-            editingId = coche.id;
-            ['marca', 'modelo', 'color', 'precio'].forEach((name) => form.elements[name].value = coche[name] || '');
-            select.value = coche.cliente_id || '';
-            form.querySelector('button[type="submit"]').innerHTML = 'Guardar cambios <span>→</span>';
-            form.scrollIntoView({ behavior: 'smooth' });
-        }
-        if (remove && confirm('¿Eliminar este coche?')) {
-            await request('delete', `/coches/${remove.dataset.deleteCoche}`);
-            notify('Coche eliminado.');
-            await refresh();
-        }
-    });
-    await refreshClients();
-    await refresh();
-}
-
-async function loadInspections() {
-    const form = document.querySelector('#revision-form');
-    if (!form) return;
-    const tableBody = document.querySelector('#revisions-table');
-    const select = document.querySelector('#revision-coche');
-    const count = document.querySelector('#revisions-count');
-    let editingId = null;
-
-    async function refreshCars() {
-        const coches = await request('get', '/coches');
-        select.innerHTML = '<option value="">Selecciona un coche</option>' + coches.map((coche) =>
-            `<option value="${coche.id}">${escapeHtml(coche.marca)} ${escapeHtml(coche.modelo)}</option>`
-        ).join('');
-    }
-
-    async function refresh() {
-        const revisions = await request('get', '/revisiones');
-        if (count) count.textContent = revisions.length;
-        const state = (value) => value
-            ? '<span class="status-pill status-green"><i></i> Bueno</span>'
-            : '<span class="status-pill status-amber"><i></i> Revisar</span>';
-        tableBody.innerHTML = revisions.map((revision) => `
-            <tr><td><strong class="code-cell">${escapeHtml(revision.codigo)}</strong></td>
-            <td>${escapeHtml(revision.coche?.marca || '')} ${escapeHtml(revision.coche?.modelo || '')}</td>
-            <td>${state(revision.aceite)}</td><td>${state(revision.filtro)}</td><td>${state(revision.frenos)}</td>
-            <td class="align-right">
-                <button class="icon-button" type="button" data-edit-revision="${revision.id}" aria-label="Editar">✎</button>
-                <button class="icon-button icon-button-danger" type="button" data-delete-revision="${revision.id}" aria-label="Eliminar">⌫</button>
-            </td></tr>`).join('') || '<tr><td colspan="6">No hay revisiones registradas.</td></tr>';
-    }
-
-    form.addEventListener('submit', async (event) => {
-        event.preventDefault();
-        const payload = {
-            codigo: form.elements.codigo.value.trim(),
-            coche_id: Number(select.value),
-            aceite: form.elements.aceite.checked,
-            filtro: form.elements.filtro.checked,
-            frenos: form.elements.frenos.checked,
         };
-        await request(editingId ? 'put' : 'post', editingId ? `/revisiones/${editingId}` : '/revisiones', payload);
-        notify(editingId ? 'Revisión actualizada.' : 'Revisión creada.');
-        form.reset();
-        ['aceite', 'filtro', 'frenos'].forEach((name) => form.elements[name].checked = false);
-        editingId = null;
-        form.querySelector('button[type="submit"]').innerHTML = 'Guardar revisión <span>→</span>';
-        await refresh();
+        save().catch(handleFailure);
     });
 
-    tableBody.addEventListener('click', async (event) => {
-        const edit = event.target.closest('[data-edit-revision]');
-        const remove = event.target.closest('[data-delete-revision]');
-        if (edit) {
-            const revision = await request('get', `/revisiones/${edit.dataset.editRevision}`);
-            editingId = revision.id;
-            form.elements.codigo.value = revision.codigo || '';
-            select.value = revision.coche_id || '';
-            ['aceite', 'filtro', 'frenos'].forEach((name) => form.elements[name].checked = Boolean(revision[name]));
-            form.querySelector('button[type="submit"]').innerHTML = 'Guardar cambios <span>→</span>';
-            form.scrollIntoView({ behavior: 'smooth' });
-        }
-        if (remove && confirm('¿Eliminar esta revisión?')) {
-            await request('delete', `/revisiones/${remove.dataset.deleteRevision}`);
-            notify('Revisión eliminada.');
-            await refresh();
-        }
+    table.addEventListener('click', (event) => {
+        const edit = event.target.closest('[data-edit-team]');
+        const remove = event.target.closest('[data-delete-team]');
+        const action = async () => {
+            if (edit) {
+                const team = await request('get', `/equipos/${edit.dataset.editTeam}`);
+                editingId = team.id;
+                form.elements.nombre.value = team.nombre;
+                setSubmitLabel(form, 'Guardar cambios');
+                form.scrollIntoView({ behavior: 'smooth' });
+            }
+            if (remove && confirm('¿Eliminar este equipo?')) {
+                await request('delete', `/equipos/${remove.dataset.deleteTeam}`);
+                notify('Equipo eliminado.');
+                await refresh();
+            }
+        };
+        action().catch(handleFailure);
     });
-    await refreshCars();
-    await refresh();
+
+    refresh().catch(handleFailure);
 }
 
-async function loadConsultations() {
-    const panel = document.querySelector('#consultas-panel');
-    if (!panel) return;
-    const cocheSelect = document.querySelector('#consulta-coche');
-    const clienteSelect = document.querySelector('#consulta-cliente');
-    const tableBody = document.querySelector('#consultas-table');
+async function loadPlayers() {
+    const form = document.querySelector('#jugador-form');
+    if (!form) return;
 
-    async function refresh() {
-        const [coches, clientes, revisiones] = await Promise.all([
-            request('get', '/coches'),
-            request('get', '/clientes'),
-            request('get', '/revisiones'),
-        ]);
-        const selectedCoche = cocheSelect.value;
-        const selectedCliente = clienteSelect.value;
-        cocheSelect.innerHTML = '<option value="">Todos los coches</option>' + coches.map((coche) =>
-            `<option value="${coche.id}">${escapeHtml(coche.marca)} ${escapeHtml(coche.modelo)}</option>`
-        ).join('');
-        clienteSelect.innerHTML = '<option value="">Todos los clientes</option>' + clientes.map((cliente) =>
-            `<option value="${cliente.id}">${escapeHtml(cliente.cedula)} · ${escapeHtml(cliente.direccion)}</option>`
-        ).join('');
-        if (selectedCoche) cocheSelect.value = selectedCoche;
-        if (selectedCliente) clienteSelect.value = selectedCliente;
+    const table = document.querySelector('#jugadores-table');
+    const teamSelect = document.querySelector('#jugador-equipo');
+    const photoInput = form.elements.foto;
+    const photoPreview = document.querySelector('#jugador-foto-preview');
+    const photoPreviewImage = document.querySelector('#jugador-foto-preview-image');
+    const photoPreviewLabel = document.querySelector('#jugador-foto-preview-label');
+    const photoRemoveButton = document.querySelector('#jugador-foto-remove');
+    let editingId = null;
+    let currentPhoto = null;
+    let previewObjectUrl = null;
 
-        let filtered = coches;
-        const cocheId = Number(cocheSelect.value);
-        const clienteId = Number(clienteSelect.value);
-        if (cocheId) filtered = filtered.filter((coche) => coche.id === cocheId);
-        if (clienteId) filtered = filtered.filter((coche) => coche.cliente_id === clienteId);
-        tableBody.innerHTML = filtered.map((coche) => {
-            const history = revisiones.filter((revision) => revision.coche_id === coche.id);
-            const latest = history.at(-1);
-            const mark = (value) => value ? '<span class="component-good">✓</span>' : '<span class="component-alert">!</span>';
-            return `<tr><td><strong>${escapeHtml(coche.marca)} ${escapeHtml(coche.modelo)}</strong><small class="table-subline">${escapeHtml(coche.color)}</small></td>
-                <td>${escapeHtml(coche.cliente?.cedula || 'Sin asignar')}</td>
-                <td>${escapeHtml(latest?.codigo || 'Sin revisiones')}</td>
-                <td>${latest ? mark(latest.aceite) : '-'}</td><td>${latest ? mark(latest.filtro) : '-'}</td><td>${latest ? mark(latest.frenos) : '-'}</td>
-                <td class="align-right"><span class="count-pill">${history.length} revisiones</span></td></tr>`;
-        }).join('') || '<tr><td colspan="7">No hay resultados.</td></tr>';
+    function releasePreview() {
+        if (previewObjectUrl) {
+            URL.revokeObjectURL(previewObjectUrl);
+            previewObjectUrl = null;
+        }
     }
 
-    panel.querySelector('form').addEventListener('submit', (event) => {
-        event.preventDefault();
-        refresh();
+    function showPhoto(url, label) {
+        photoPreview.hidden = !url;
+        photoRemoveButton.hidden = !url;
+        if (url) {
+            photoPreviewImage.src = url;
+            photoPreviewLabel.textContent = label;
+        } else {
+            photoPreviewImage.removeAttribute('src');
+        }
+    }
+
+    photoInput.addEventListener('change', () => {
+        releasePreview();
+        const [file] = photoInput.files;
+        if (file) {
+            previewObjectUrl = URL.createObjectURL(file);
+            showPhoto(previewObjectUrl, `Vista previa: ${file.name}`);
+        } else {
+            showPhoto(currentPhoto, currentPhoto ? 'Foto actual' : '');
+        }
     });
-    await refresh();
+
+    photoRemoveButton.addEventListener('click', () => {
+        const removePhoto = async () => {
+            if (photoInput.files.length) {
+                photoInput.value = '';
+                releasePreview();
+                showPhoto(currentPhoto, currentPhoto ? 'Foto actual' : '');
+                return;
+            }
+
+            if (!editingId || !currentPhoto || !confirm('¿Eliminar la foto actual del jugador?')) return;
+
+            await request('delete', `/jugadores/${editingId}/foto`);
+            currentPhoto = null;
+            showPhoto(null, '');
+            notify('Foto eliminada.');
+            await refresh();
+        };
+        removePhoto().catch(handleFailure);
+    });
+
+    async function refreshTeams() {
+        const teams = await request('get', '/equipos');
+        teamSelect.innerHTML = '<option value="">Selecciona un equipo</option>' + teams.map((team) =>
+            `<option value="${team.id}">${escapeHtml(team.nombre)}</option>`
+        ).join('');
+    }
+
+    async function refresh() {
+        const players = await request('get', '/jugadores');
+        table.innerHTML = players.map((player) => `
+            <tr>
+                <td>${escapeHtml(player.cedula)}</td>
+                <td>${player.foto
+                    ? `<img class="player-avatar rounded-circle" src="${escapeHtml(player.foto)}" alt="Foto de ${escapeHtml(player.nombre)} ${escapeHtml(player.apellido)}" loading="lazy">`
+                    : '<span class="text-secondary small">Sin foto</span>'}</td>
+                <td>${escapeHtml(player.nombre)} ${escapeHtml(player.apellido)}</td>
+                <td>${escapeHtml(player.equipo?.nombre || '')}</td>
+                <td>${escapeHtml(player.dorsal)}</td>
+                <td>${escapeHtml(String(player.fecha_nacimiento || '').slice(0, 10))}</td>
+                <td class="text-end">
+                    <button class="btn btn-sm btn-outline-primary" type="button" data-edit-player="${player.id}">Editar</button>
+                    <button class="btn btn-sm btn-outline-danger" type="button" data-delete-player="${player.id}">Eliminar</button>
+                </td>
+            </tr>`).join('') || '<tr><td colspan="7">No hay jugadores registrados.</td></tr>';
+    }
+
+    form.addEventListener('submit', (event) => {
+        event.preventDefault();
+        const save = async () => {
+            const payload = new FormData(form);
+            if (editingId) payload.append('_method', 'PUT');
+            await request('post', editingId ? `/jugadores/${editingId}` : '/jugadores', payload);
+            notify(editingId ? 'Jugador actualizado.' : 'Jugador creado.');
+            form.reset();
+            currentPhoto = null;
+            releasePreview();
+            showPhoto('', '');
+            editingId = null;
+            setSubmitLabel(form, 'Guardar jugador');
+            await refresh();
+        };
+        save().catch(handleFailure);
+    });
+
+    table.addEventListener('click', (event) => {
+        const edit = event.target.closest('[data-edit-player]');
+        const remove = event.target.closest('[data-delete-player]');
+        const action = async () => {
+            if (edit) {
+                const player = await request('get', `/jugadores/${edit.dataset.editPlayer}`);
+                editingId = player.id;
+                photoInput.value = '';
+                releasePreview();
+                currentPhoto = player.foto || null;
+                showPhoto(currentPhoto, currentPhoto ? 'Foto actual' : '');
+                ['cedula', 'nombre', 'apellido', 'dorsal'].forEach((field) => {
+                    form.elements[field].value = player[field] ?? '';
+                });
+                form.elements.fecha_nacimiento.value = String(player.fecha_nacimiento || '').slice(0, 10);
+                teamSelect.value = player.equipo_id;
+                setSubmitLabel(form, 'Guardar cambios');
+                form.scrollIntoView({ behavior: 'smooth' });
+            }
+            if (remove && confirm('¿Eliminar este jugador?')) {
+                await request('delete', `/jugadores/${remove.dataset.deletePlayer}`);
+                notify('Jugador eliminado.');
+                await refresh();
+            }
+        };
+        action().catch(handleFailure);
+    });
+
+    Promise.all([refreshTeams(), refresh()]).catch(handleFailure);
 }
 
-loadHome();
-loadClients();
-loadCars();
-loadInspections();
-loadConsultations();
+async function loadGoals() {
+    const form = document.querySelector('#gol-form');
+    if (!form) return;
+
+    const table = document.querySelector('#goles-table');
+    const playerSelect = document.querySelector('#gol-jugador');
+    let editingId = null;
+
+    async function refreshPlayers() {
+        const players = await request('get', '/jugadores');
+        playerSelect.innerHTML = '<option value="">Selecciona un jugador</option>' + players.map((player) =>
+            `<option value="${player.id}">${escapeHtml(player.nombre)} ${escapeHtml(player.apellido)}</option>`
+        ).join('');
+    }
+
+    async function refresh() {
+        const goals = await request('get', '/goles');
+        table.innerHTML = goals.map((goal) => `
+            <tr>
+                <td>${escapeHtml(String(goal.fecha || '').slice(0, 10))}</td>
+                <td>${escapeHtml(goal.minuto)}</td>
+                <td>${escapeHtml(goal.jugador?.nombre || '')} ${escapeHtml(goal.jugador?.apellido || '')}</td>
+                <td>${escapeHtml(goal.jugador?.equipo?.nombre || '')}</td>
+                <td class="text-end">
+                    <button class="btn btn-sm btn-outline-primary" type="button" data-edit-goal="${goal.id}">Editar</button>
+                    <button class="btn btn-sm btn-outline-danger" type="button" data-delete-goal="${goal.id}">Eliminar</button>
+                </td>
+            </tr>`).join('') || '<tr><td colspan="5">No hay goles registrados.</td></tr>';
+    }
+
+    form.addEventListener('submit', (event) => {
+        event.preventDefault();
+        const save = async () => {
+            const payload = {
+                minuto: Number(form.elements.minuto.value),
+                fecha: form.elements.fecha.value,
+                id_jugador: Number(playerSelect.value),
+            };
+            await request(editingId ? 'put' : 'post', editingId ? `/goles/${editingId}` : '/goles', payload);
+            notify(editingId ? 'Gol actualizado.' : 'Gol registrado.');
+            form.reset();
+            editingId = null;
+            setSubmitLabel(form, 'Guardar gol');
+            await refresh();
+        };
+        save().catch(handleFailure);
+    });
+
+    table.addEventListener('click', (event) => {
+        const edit = event.target.closest('[data-edit-goal]');
+        const remove = event.target.closest('[data-delete-goal]');
+        const action = async () => {
+            if (edit) {
+                const goal = await request('get', `/goles/${edit.dataset.editGoal}`);
+                editingId = goal.id;
+                form.elements.minuto.value = goal.minuto;
+                form.elements.fecha.value = String(goal.fecha || '').slice(0, 10);
+                playerSelect.value = goal.id_jugador;
+                setSubmitLabel(form, 'Guardar cambios');
+                form.scrollIntoView({ behavior: 'smooth' });
+            }
+            if (remove && confirm('¿Eliminar este gol?')) {
+                await request('delete', `/goles/${remove.dataset.deleteGoal}`);
+                notify('Gol eliminado.');
+                await refresh();
+            }
+        };
+        action().catch(handleFailure);
+    });
+
+    Promise.all([refreshPlayers(), refresh()]).catch(handleFailure);
+}
+
+if (document.querySelector('#equipos-count')) loadHome().catch(handleFailure);
+loadTeams();
+loadPlayers();
+loadGoals();
