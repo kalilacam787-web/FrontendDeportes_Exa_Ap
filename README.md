@@ -1,6 +1,6 @@
 # Gestión deportiva: interfaz web
 
-Aplicación Laravel para administrar equipos, jugadores y goles. Consume la API del repositorio `Backend_Examen`.
+Aplicación Laravel para administrar equipos, jugadores y goles. Consume la API del repositorio `Backend_Examen1.test`.
 
 ## Requisitos
 
@@ -29,14 +29,14 @@ API_URL=http://127.0.0.1:8002/api
 Inicia el backend en una terminal:
 
 ```powershell
-Set-Location C:\xampp\htdocs\Backend_Examen
+Set-Location C:\xampp\htdocs\Backend_Examen1.test
 php artisan serve --host=127.0.0.1 --port=8002
 ```
 
 Inicia la interfaz en otra terminal:
 
 ```powershell
-Set-Location C:\xampp\htdocs\frontend_examen
+Set-Location C:\xampp\htdocs\ExamenFinal_Ap
 php artisan serve --host=127.0.0.1 --port=8010
 ```
 
